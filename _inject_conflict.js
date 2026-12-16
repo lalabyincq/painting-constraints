@@ -1,11 +1,11 @@
-/* 把 src/conflicts.json 注入 index.html 的 CONFLICT 标记（幂等可重跑） */
+/* 把 src/conflicts.json 注入 index-v0.html 的 CONFLICT 标记（幂等可重跑） */
 const fs = require("fs");
 const path = require("path");
 const dir = __dirname;
 const cf = JSON.parse(fs.readFileSync(path.join(dir, "src", "conflicts.json"), "utf8"));
 const slim = { g: cf.groups.map((x) => x.items), s: cf.stars.map((x) => ({ one: x.one, vs: x.vs })) };
 const payload = JSON.stringify(slim);
-const html = path.join(dir, "index.html");
+const html = path.join(dir, "index-v0.html");
 let h = fs.readFileSync(html, "utf8");
 
 if (!/\/\*CONFLICT_START\*\//.test(h)) {

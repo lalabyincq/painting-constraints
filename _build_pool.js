@@ -2,7 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const file = path.join(__dirname, "index.html");
+const file = path.join(__dirname, "index-v0.html");
 let h = fs.readFileSync(file, "utf8");
 
 if (/var BANS = /.test(h)) { console.log("已经拆分过，跳过"); process.exit(0); }

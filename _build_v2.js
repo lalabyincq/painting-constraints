@@ -1,11 +1,12 @@
-/* 由 index.html（v1）生成 index-v2.html（新入口预览版）。
-   不修改、不删除 index.html；v2 的差异全部在本脚本里写明，可重跑。 */
+/* 由 index-v0.html（v1 原版，只读）生成 index.html（v2 现行版）。
+   不修改、不删除 index-v0.html；v2 的差异全部在本脚本里写明，可重跑。
+   2026-12-17 起：原 index.html 改名 index-v0.html，原 index-v2.html 改名 index.html。 */
 const fs = require("fs");
 const path = require("path");
 const dir = __dirname;
 
-const V1 = path.join(dir, "index.html");
-const V2 = path.join(dir, "index-v2.html");
+const V1 = path.join(dir, "index-v0.html");
+const V2 = path.join(dir, "index.html");
 
 let h = fs.readFileSync(V1, "utf8");
 const origLen = h.length;
@@ -315,4 +316,4 @@ const INIT = `  function hBtn() { return $("heroDraw"); }
 h = rep(h, "  applySurface();\r\n  syncRegUI();", INIT + "  applySurface();\r\n  syncRegUI();", "init");
 
 fs.writeFileSync(V2, h);
-console.log("index-v2.html 已生成：" + (h.length / 1024).toFixed(0) + " KB（v1 " + (origLen / 1024).toFixed(0) + " KB）· 例子 " + eCount + " 条 · 互斥组 " + cfRich.g.length + " + 星型 " + cfRich.s.length);
+console.log("index.html 已生成：" + (h.length / 1024).toFixed(0) + " KB（v0 " + (origLen / 1024).toFixed(0) + " KB）· 例子 " + eCount + " 条 · 互斥组 " + cfRich.g.length + " + 星型 " + cfRich.s.length);

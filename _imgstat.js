@@ -1,5 +1,5 @@
 const fs = require("fs");
-const h = fs.readFileSync("D:/绘画约束抽取器/index.html", "utf8");
+const h = fs.readFileSync("D:/绘画约束抽取器/index-v0.html", "utf8");
 const i = h.indexOf("var IMGS = {");
 const end = h.indexOf("/*IMGS_END*/");
 const seg = h.slice(i + 11, end).trim().replace(/;$/, "");

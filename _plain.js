@@ -55,7 +55,7 @@ function apply(pool) {
 
 module.exports = { apply, loadPlain };
 
-/* 直接运行：合并 → 写回 pool-full.json → 重新注入 index.html（禁令池 + 术语表） */
+/* 直接运行：合并 → 写回 pool-full.json → 重新注入 index-v0.html（禁令池 + 术语表） */
 if (require.main === module) {
   const file = path.join(__dirname, "src", "pool-full.json");
   const pool = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -64,7 +64,7 @@ if (require.main === module) {
 
   const glos = JSON.parse(fs.readFileSync(path.join(SRC, "glossary.json"), "utf8"));
 
-  const html = path.join(__dirname, "index.html");
+  const html = path.join(__dirname, "index-v0.html");
   let h = fs.readFileSync(html, "utf8");
   const re = /\/\*BANS_START\*\/[\s\S]*?\/\*BANS_END\*\//;
   if (!re.test(h)) { console.error("未找到 BANS 标记"); process.exit(1); }

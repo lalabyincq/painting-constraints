@@ -12,19 +12,19 @@ function ck(name, cond, extra) {
   else { fail++; bad.push(name); console.log("  FAIL " + name + (extra ? "  -> " + extra : "")); }
 }
 
-const v1 = rd("index.html");
-const h = rd("index-v2.html");
+const v1 = rd("index-v0.html");
+const h = rd("index.html");
 const pool = JSON.parse(rd("src/pool-full.json"));
 const ex = JSON.parse(rd("src/v2/examples.json"));
 
 console.log("=== A. v1 原样保留 ===");
-ck("index.html md5 与生成 v2 时一致", crypto.createHash("md5").update(v1).digest("hex") === "87ddeaa1e46d3ab694f2954ab9f872ec");
-ck("index.html 不含 v2 的首屏按钮（没被覆盖）", v1.indexOf("heroDraw") < 0);
-ck("index.html 时间戳未被改（仍是 12-14 那一版）", fs.statSync(path.join(dir, "index.html")).mtime < fs.statSync(path.join(dir, "index-v2.html")).mtime);
+ck("index-v0.html md5 与生成 v2 时一致", crypto.createHash("md5").update(v1).digest("hex") === "87ddeaa1e46d3ab694f2954ab9f872ec");
+ck("index-v0.html 不含 v2 的首屏按钮（没被覆盖）", v1.indexOf("heroDraw") < 0);
+ck("index-v0.html 时间戳未被改（仍是 12-14 那一版）", fs.statSync(path.join(dir, "index-v0.html")).mtime < fs.statSync(path.join(dir, "index.html")).mtime);
 ck("v1 池子文件未混入 e（v1 数据源仍干净）", !/"e":/.test(JSON.stringify(pool)));
 
 console.log("=== B. v2 基本 ===");
-ck("index-v2.html 存在且 < 1.7MB", h.length < 1.7 * 1024 * 1024, (h.length / 1024).toFixed(0) + " KB");
+ck("index.html 存在且 < 1.7MB", h.length < 1.7 * 1024 * 1024, (h.length / 1024).toFixed(0) + " KB");
 ck("标题标明新入口", /<title>约束抽取器 · 新入口<\/title>/.test(h));
 const blocks = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 ck("4 个 script 块全部语法通过", blocks.length === 4 && blocks.every((s) => { try { new Function(s); return true; } catch (e) { return false; } }));

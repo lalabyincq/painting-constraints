@@ -1,4 +1,4 @@
-/* 把 _img3 的高清图缩到指定边长、重编码，注入 index.html 的 IMGS 块。
+/* 把 _img3 的高清图缩到指定边长、重编码，注入 index-v0.html 的 IMGS 块。
    用法：node _resize.js 600 66        （边长、JPEG 质量）
         node _resize.js 600 66 --dry  （只算体积不注入） */
 const fs = require("fs");
@@ -50,10 +50,10 @@ files.forEach((f) => {
   const id = f.replace(/\.jpg$/i, "");
   IMGS[id] = "data:image/jpeg;base64," + fs.readFileSync(path.join(outDir, f)).toString("base64");
 });
-const html = path.join(__dirname, "index.html");
+const html = path.join(__dirname, "index-v0.html");
 let h = fs.readFileSync(html, "utf8");
 const re = /\/\*IMGS_START\*\/[\s\S]*?\/\*IMGS_END\*\//;
 if (!re.test(h)) { console.error("未找到 IMGS 标记"); process.exit(1); }
 h = h.replace(re, "/*IMGS_START*/var IMGS = " + JSON.stringify(IMGS) + "/*IMGS_END*/");
 fs.writeFileSync(html, h);
-console.log("已注入 " + Object.keys(IMGS).length + " 张；index.html " + (fs.statSync(html).size / 1024).toFixed(0) + "KB");
+console.log("已注入 " + Object.keys(IMGS).length + " 张；index-v0.html " + (fs.statSync(html).size / 1024).toFixed(0) + "KB");

@@ -100,7 +100,7 @@ global.navigator = { clipboard: null };
 global.Blob = function () {};
 global.URL = { createObjectURL: () => "blob:x", revokeObjectURL: () => {} };
 
-const html = fs.readFileSync(path.join(__dirname, "index-v2.html"), "utf8");
+const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 /* 间接 eval：在全局作用域执行，与浏览器中多个 <script> 的行为一致 */
 const runAll = () => scripts.forEach((s) => (0, eval)(s));

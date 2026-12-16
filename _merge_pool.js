@@ -1,4 +1,4 @@
-/* 合并 pool-v0 + pool-v1-*.json → 校验去重 → 注入 index.html 的 BANS 标记 */
+/* 合并 pool-v0 + pool-v1-*.json → 校验去重 → 注入 index-v0.html 的 BANS 标记 */
 const fs = require("fs");
 const path = require("path");
 
@@ -55,11 +55,11 @@ const pr = require("./_plain").apply(pool);
 fs.writeFileSync(path.join(src, "pool-full.json"), JSON.stringify(pool, null, 1));
 
 /* 注入：BANS 只放 {维度: [{v,n}]} */
-let h = fs.readFileSync(path.join(dir, "index.html"), "utf8");
+let h = fs.readFileSync(path.join(dir, "index-v0.html"), "utf8");
 const re = /\/\*BANS_START\*\/[\s\S]*?\/\*BANS_END\*\//;
 if (!re.test(h)) { console.log("未找到 BANS 标记"); process.exit(1); }
 h = h.replace(re, "/*BANS_START*/" + JSON.stringify(pool) + "/*BANS_END*/");
-fs.writeFileSync(path.join(dir, "index.html"), h);
+fs.writeFileSync(path.join(dir, "index-v0.html"), h);
 
 console.log("\n原有 " + keys.reduce((s, k) => s + v0[k].items.length, 0) +
             " 条 + 新增 " + added + " 条（去重丢弃 " + dup + " 条）");
@@ -71,4 +71,4 @@ if (bad.length) { console.log("问题 " + bad.length + " 项："); bad.slice(0, 
 /* 重建时同步刷新跨维度互斥表（幂等） */
 require("./_inject_conflict");
 
-console.log("index.html " + (fs.statSync(path.join(dir, "index.html")).size / 1024).toFixed(0) + " KB");
+console.log("index-v0.html " + (fs.statSync(path.join(dir, "index-v0.html")).size / 1024).toFixed(0) + " KB");

@@ -1,4 +1,4 @@
-/* 把 src/media-v2.json（26 种画材 × 9 项能力）注入 index.html 的 MEDIA 块。
+/* 把 src/media-v2.json（26 种画材 × 9 项能力）注入 index-v0.html 的 MEDIA 块。
    幂等：只替换 /*MEDIA_DATA_START* ... /*MEDIA_DATA_END* 之间的内容。 */
 const fs = require("fs");
 const path = require("path");
@@ -39,7 +39,7 @@ lines.push("  ];");
 lines.push("  /*MEDIA_DATA_END*/");
 
 const block = lines.join("\n");
-const file = path.join(root, "index.html");
+const file = path.join(root, "index-v0.html");
 let html = fs.readFileSync(file, "utf8");
 const re = /\/\*MEDIA_DATA_START\*\/[\s\S]*?\/\*MEDIA_DATA_END\*\//;
 if (re.test(html)) {

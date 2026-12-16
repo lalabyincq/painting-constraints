@@ -1,5 +1,5 @@
 const fs = require("fs");
-const h = fs.readFileSync(__dirname + "/index.html", "utf8");
+const h = fs.readFileSync(__dirname + "/index-v0.html", "utf8");
 let fail = 0;
 const chk = (n, c, x) => { if (c) console.log("  PASS  " + n); else { fail++; console.log("  FAIL  " + n + (x ? "  -> " + x : "")); } };
 
