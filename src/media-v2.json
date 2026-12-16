@@ -1,0 +1,210 @@
+[
+  {
+    "key": "pencil",
+    "name": "铅笔",
+    "group": "干性单色",
+    "caps": { "hue": false, "mix": false, "opaque": false, "glaze": true, "wet": false, "press": true, "erase": true, "white": false, "liquid": false },
+    "note": "石墨可叠深可擦",
+    "why": "石墨半透明，叠层渐深（glaze）；笔尖压力与倾斜改线宽浓淡（press）；可塑橡皮可提（erase）；无彩、无调色盘、不能厚盖、无水、无白料"
+  },
+  {
+    "key": "mech-pencil",
+    "name": "自动铅笔",
+    "group": "干性单色",
+    "caps": { "hue": false, "mix": false, "opaque": false, "glaze": true, "wet": false, "press": false, "erase": true, "white": false, "liquid": false },
+    "note": "线宽恒定，浓淡可叠",
+    "why": "0.3-0.7 铅芯粗细固定，按压只加深不改宽度（press 否）；石墨仍可叠层加深（glaze）；可擦（erase）；无彩无白无水、不可厚盖"
+  },
+  {
+    "key": "charcoal",
+    "name": "炭笔（木炭条）",
+    "group": "干性单色",
+    "caps": { "hue": false, "mix": false, "opaque": true, "glaze": true, "wet": false, "press": true, "erase": true, "white": false, "liquid": false },
+    "note": "松黑压得住，可提可擦",
+    "why": "木炭粉不透明，可大面积压黑覆盖旧层（opaque）；侧棱与压力可出粗线或细线（press）；可塑橡皮、面包屑能提亮（erase）；炭粉叠压加深（glaze）"
+  },
+  {
+    "key": "carbon-stick",
+    "name": "碳精条",
+    "group": "干性单色",
+    "caps": { "hue": false, "mix": false, "opaque": true, "glaze": true, "wet": false, "press": true, "erase": false, "white": false, "liquid": false },
+    "note": "比炭更黑更腻，擦不净",
+    "why": "压缩炭粉含油脂，极黑且能厚压一次成型覆盖（opaque）；侧锋改宽、叠压加深（press/glaze）；油性炭粉吃进纸纹，橡皮只减淡留灰底（erase 否）"
+  },
+  {
+    "key": "pen",
+    "name": "钢笔（含蘸水笔）",
+    "group": "干性单色",
+    "caps": { "hue": false, "mix": false, "opaque": false, "glaze": true, "wet": false, "press": true, "erase": false, "white": false, "liquid": true },
+    "note": "弹性尖可提按出粗细",
+    "why": "染料墨水有干燥过程（liquid）；弹性尖与蘸水尖按压开缝改线宽（press，普通铱金笔做不到，故注明含蘸水笔）；半透墨叠线出灰阶（glaze）；墨不可擦、无彩无白"
+  },
+  {
+    "key": "tech-pen",
+    "name": "针管笔",
+    "group": "干性单色",
+    "caps": { "hue": false, "mix": false, "opaque": false, "glaze": false, "wet": false, "press": false, "erase": false, "white": false, "liquid": true },
+    "note": "固定线宽，墨实不透",
+    "why": "0.05-0.8 金属管口径固定，压力角度都不改线宽（press 否）；颜料墨黑实不透明，叠线只加深不成罩染（glaze 否）；防水墨不可擦；有干燥过程"
+  },
+  {
+    "key": "ballpoint",
+    "name": "圆珠笔",
+    "group": "干性单色",
+    "caps": { "hue": false, "mix": false, "opaque": false, "glaze": true, "wet": false, "press": false, "erase": false, "white": false, "liquid": true },
+    "note": "油墨半透，压不出宽线",
+    "why": "油性墨半透明，叠划可出连续灰阶并透出下层（glaze）；压力只改浓淡，线宽几乎不变（press 否，以能否改宽度为准）；油墨不可擦；有干燥过程"
+  },
+  {
+    "key": "chalk",
+    "name": "粉笔",
+    "group": "干性单色",
+    "caps": { "hue": false, "mix": false, "opaque": true, "glaze": false, "wet": false, "press": false, "erase": true, "white": true, "liquid": false },
+    "note": "白粉笔，干粉可擦",
+    "why": "白垩粉本身即白色，可在深底上提亮（white）；干粉不透明能覆盖（opaque）；布擦、水洗可去（erase）；粉粒不透明不能罩染（glaze 否）；棒体磨钝定宽（press 否）"
+  },
+  {
+    "key": "colored-pencil",
+    "name": "彩铅",
+    "group": "干性有色",
+    "caps": { "hue": true, "mix": false, "opaque": false, "glaze": true, "wet": false, "press": true, "erase": true, "white": true, "liquid": false },
+    "note": "叠色出混色，可擦",
+    "why": "全色域（hue）；靠叠色混出中间色，无调色盘（mix 否）；蜡质半透可叠（glaze）；笔压改浓淡线宽（press）；白彩铅可提；浅层可擦（erase）"
+  },
+  {
+    "key": "watercolor-pencil",
+    "name": "水溶性彩铅",
+    "group": "干性有色",
+    "caps": { "hue": true, "mix": false, "opaque": false, "glaze": true, "wet": true, "press": true, "erase": true, "white": true, "liquid": true },
+    "note": "干画同彩铅，加水化开",
+    "why": "干时同彩铅：色相、叠色、笔压、擦除、白笔俱全；加水后颜粒化开可湿接晕染（wet），并进入湿到干（liquid）；仍无调色盘（mix 否）"
+  },
+  {
+    "key": "soft-pastel",
+    "name": "软色粉（粉彩棒）",
+    "group": "干性有色",
+    "caps": { "hue": true, "mix": true, "opaque": true, "glaze": false, "wet": false, "press": true, "erase": true, "white": true, "liquid": false },
+    "note": "粉体厚实，指擦混色",
+    "why": "粉彩全色域；手指或纸笔搓揉即在纸面混出中间色（mix）；粉层不透明可盖（opaque，不罩染）；侧倒拖宽、棒尖出细线；白棒可提；可擦"
+  },
+  {
+    "key": "hard-pastel",
+    "name": "硬色粉笔",
+    "group": "干性有色",
+    "caps": { "hue": true, "mix": false, "opaque": true, "glaze": false, "wet": false, "press": true, "erase": true, "white": true, "liquid": false },
+    "note": "硬芯出细线，不易揉匀",
+    "why": "与软色粉的差别在 mix：硬芯含胶多、粉粒搓不开，只能并置叠线（mix 否）；硬棱可压出锐细线（press）；不透明覆盖（opaque）；白棒提亮、可擦"
+  },
+  {
+    "key": "oil-pastel",
+    "name": "油画棒",
+    "group": "干性有色",
+    "caps": { "hue": true, "mix": true, "opaque": true, "glaze": false, "wet": false, "press": true, "erase": false, "white": true, "liquid": false },
+    "note": "油蜡厚实，指揉或刮混",
+    "why": "油蜡全色域；揉、刮、指擦混出中间色（mix）；厚涂一次盖住（opaque）；侧锋压出宽窄；白棒提亮；油蜡渗纸擦不掉（erase 否）"
+  },
+  {
+    "key": "wax-crayon",
+    "name": "蜡笔",
+    "group": "干性有色",
+    "caps": { "hue": true, "mix": false, "opaque": true, "glaze": false, "wet": false, "press": false, "erase": false, "white": true, "liquid": false },
+    "note": "蜡质硬，只覆盖面不混",
+    "why": "彩色蜡可覆盖（hue/opaque）；蜡膜拒水排斥，色粒不互溶压不出中间色（mix 否）；棒头定宽、压力只改浓淡（press 否）；白蜡笔提亮；蜡膜擦不掉"
+  },
+  {
+    "key": "watercolor",
+    "name": "水彩",
+    "group": "水性",
+    "caps": { "hue": true, "mix": true, "opaque": false, "glaze": true, "wet": true, "press": true, "erase": false, "white": false, "liquid": true },
+    "note": "透明水色，留白提亮",
+    "why": "透明颜料，浅色罩深色仍透下层（glaze）；湿时接色渗化（wet）；软毫提按改线宽；调色盘调色（mix）；有干燥；覆盖力弱（不 opaque）；最亮靠留白非白颜料"
+  },
+  {
+    "key": "gouache",
+    "name": "水粉",
+    "group": "水性",
+    "caps": { "hue": true, "mix": true, "opaque": true, "glaze": false, "wet": true, "press": true, "erase": false, "white": true, "liquid": true },
+    "note": "含粉覆盖，白颜料提亮",
+    "why": "含大量白粉，常规即覆盖厚画（opaque）；加清水可半透，但叠色翻底不作罩染（glaze 否）；湿时仍可接色（wet）；白颜料必备；能调色、有干燥"
+  },
+  {
+    "key": "felt-pen",
+    "name": "水彩笔（彩色水笔）",
+    "group": "水性",
+    "caps": { "hue": true, "mix": false, "opaque": false, "glaze": false, "wet": true, "press": false, "erase": false, "white": false, "liquid": true },
+    "note": "水性色笔，可加水晕开",
+    "why": "彩色水性墨（hue）；纤维笔头定宽，压力不改线宽（press 否）；墨渗入纸，叠色变深但不透下层（glaze 否）；趁湿可滴水晕开（wet）；有干燥；无盘、无白料"
+  },
+  {
+    "key": "water-brush",
+    "name": "水毛笔（自来水笔）",
+    "group": "水性",
+    "caps": { "hue": false, "mix": false, "opaque": false, "glaze": true, "wet": true, "press": true, "erase": false, "white": false, "liquid": true },
+    "note": "笔杆储水，单色淡墨",
+    "why": "笔杆储水或淡墨，单色（hue 否）；软毫提按出粗细（press）；淡墨层叠透下层（glaze）；出水即湿可湿接渗化（wet）；有干燥；浓度靠挤水不入碟调（mix 否）"
+  },
+  {
+    "key": "alcohol-marker",
+    "name": "酒精马克笔",
+    "group": "水性",
+    "caps": { "hue": true, "mix": false, "opaque": true, "glaze": true, "wet": true, "press": true, "erase": false, "white": true, "liquid": true },
+    "note": "酒精速干，可反复叠",
+    "why": "全色域；无调色盘，靠叠色与混色笔过渡（mix 否）；反复叠可盖浅色（opaque）；薄叠透下层（glaze）；酒精未挥发可湿接（wet）；斜头角度改宽窄；有白高光笔"
+  },
+  {
+    "key": "ink-brush",
+    "name": "水墨（单色毛笔）",
+    "group": "水性",
+    "caps": { "hue": false, "mix": true, "opaque": false, "glaze": true, "wet": true, "press": true, "erase": false, "white": false, "liquid": true },
+    "note": "墨分五色，焦浓重淡清",
+    "why": "单色墨；兑水在碟中调出浓淡灰阶（mix）；淡墨叠染透下层（glaze）；生宣湿接渗化（wet）；中侧锋提按出粗细；有干燥；墨不能厚盖、不能擦、无白料"
+  },
+  {
+    "key": "guohua-color",
+    "name": "国画颜料（彩墨）",
+    "group": "水性",
+    "caps": { "hue": true, "mix": true, "opaque": false, "glaze": true, "wet": true, "press": true, "erase": false, "white": true, "liquid": true },
+    "note": "植物色透明，石色稍盖",
+    "why": "植物色透明、石色略盖但非厚涂（opaque 判否）；分层罩染透下层；碟中调中间色；宣纸湿接渗化；蛤白钛白可提；毛笔提按；有干燥"
+  },
+  {
+    "key": "oil",
+    "name": "油画",
+    "group": "油性厚涂",
+    "caps": { "hue": true, "mix": true, "opaque": true, "glaze": true, "wet": true, "press": true, "erase": false, "white": true, "liquid": true },
+    "note": "厚涂可罩染，干得慢",
+    "why": "可厚堆不透明覆盖（opaque）；薄涂加媒介罩染透下层（glaze）；未干可湿接调接（wet）；干得慢仍算湿到干（liquid）；笔与刮刀改形（press）；白颜料提亮；干后不可擦"
+  },
+  {
+    "key": "acrylic",
+    "name": "丙烯",
+    "group": "油性厚涂",
+    "caps": { "hue": true, "mix": true, "opaque": true, "glaze": true, "wet": true, "press": true, "erase": false, "white": true, "liquid": true },
+    "note": "水调快干，干后不再溶",
+    "why": "九项与油画相同，差别不在能力而在介质与干燥：以水稀释、十几分钟表干、干后成膜不再复溶，湿接只在未干时；此处 wet 指未干阶段。故与油画并列而非合并"
+  },
+  {
+    "key": "tablet",
+    "name": "手绘板（数位屏）",
+    "group": "数字",
+    "caps": { "hue": true, "mix": true, "opaque": true, "glaze": true, "wet": false, "press": true, "erase": true, "white": true, "liquid": false },
+    "note": "压感笔模拟全部色彩能力",
+    "why": "取色器给全色域；混色器调中间色；不透明度可一次盖住；图层正片叠底可罩染；压感改线宽；橡皮笔刷属物理擦同类而非撤销；可铺白；无湿接、无干燥"
+  },
+  {
+    "key": "mixed-media",
+    "name": "综合材料",
+    "group": "其他",
+    "caps": { "hue": true, "mix": true, "opaque": true, "glaze": true, "wet": true, "press": true, "erase": true, "white": true, "liquid": true },
+    "note": "多材质并用，能力全开",
+    "why": "按定义可混用水性、干性、厚涂多种材料，故九项全 true：彩与调色来自颜料、覆盖与罩染各取所需、湿接靠水材、线宽靠笔与刮刀、擦除靠橡皮或刮、提白靠白料"
+  },
+  {
+    "key": "collage",
+    "name": "拼贴",
+    "group": "其他",
+    "caps": { "hue": true, "mix": false, "opaque": true, "glaze": false, "wet": false, "press": false, "erase": false, "white": true, "liquid": true },
+    "note": "剪刀与胶，色块直接盖",
+    "why": "色纸给现成色相纯度（hue），但拼不出中间色（mix 否）；纸块不透明直接盖（opaque），不作半透明叠（glaze 否）；白纸可提；胶水有固化（liquid）；无线宽无擦无湿接"
+  }
+]
