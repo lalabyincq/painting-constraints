@@ -118,6 +118,7 @@ log("=== 1. 知识数据已注入 ===");
 const K = global.KNOWLEDGE || {};
 check("KNOWLEDGE 含 13 个维度", Object.keys(K).length === 13, "实际 " + Object.keys(K).length);
 check("每个维度都有 concept", Object.keys(K).every((k) => K[k].concept));
+check("每个维度都有白话 concept/why", Object.keys(K).every((k) => K[k].plainConcept && K[k].plainWhy));
 check("masters 总数 44", Object.keys(K).reduce((s, k) => s + K[k].masters.length, 0) === 44);
 
 log("");
@@ -351,11 +352,25 @@ setTimeout(() => {
                 bv().length + " 条，" + bv().filter((t) => JARG.test(t)).slice(0, 2).join(" / "));
           check("白话卡片不含行话", !JARG.test((getEl("cards").innerHTML.match(/class="verse">([^<]*)</) || [])[1] || ""),
                 (getEl("cards").innerHTML.match(/class="verse">([^<]*)</) || [])[1]);
+          const knState = () => {
+            const c = getEl("cards").innerHTML;
+            const orig = Object.keys(K).filter((k) => c.indexOf(K[k].concept) >= 0 || c.indexOf(K[k].why) >= 0);
+            const plain = Object.keys(K).filter((k) => K[k].plainConcept && (c.indexOf(K[k].plainConcept) >= 0 || c.indexOf(K[k].plainWhy) >= 0));
+            return { orig, plain };
+          };
+          const ks1 = knState();
+          check("知识卡白话档显示白话版（不出现原文）", ks1.plain.length > 0 && ks1.orig.length === 0, "白话 " + ks1.plain.join(",") + " / 原文 " + ks1.orig.join(","));
           reg("gloss").fire("click");
+          const ks2 = knState();
+          const c2 = getEl("cards").innerHTML.replace(/<[^>]+>/g, "").replace(/（[^）]*）/g, "");
+          const orig2 = Object.keys(K).filter((k) => c2.indexOf(K[k].concept) >= 0 || c2.indexOf(K[k].why) >= 0);
+          check("知识卡带注档回到原文（括注去掉后是原文）", orig2.length > 0 && ks2.plain.length === 0, "原文 " + orig2.join(",") + " / 白话 " + ks2.plain.join(","));
           check("切到带注后出现括号", bv().some((t) => t.indexOf("（") >= 0) && /带注/.test(getEl("regNote").textContent),
                 bv().find((t) => t.indexOf("（") >= 0));
           check("带注保留行话原词", bv().some((t) => JARG.test(t)));
           reg("jargon").fire("click");
+          const ks3 = knState();
+          check("知识卡行话档用原文", ks3.orig.length > 0 && ks3.plain.length === 0, "原文 " + ks3.orig.join(","));
           check("行话档主句含术语", bv().filter((t) => JARG.test(t)).length > 60, bv().filter((t) => JARG.test(t)).length + " 条");
           check("说法已落盘", JSON.parse(store["pce.register"] || '"none"') === "jargon", store["pce.register"]);
           reg("plain").fire("click");

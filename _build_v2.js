@@ -42,8 +42,9 @@ function rep(src, oldS, newS, label) {
 }
 
 /* ---------- 1. 标题 ---------- */
-h = rep(h, "<title>约束抽取器</title>", "<title>约束抽取器 · 新入口</title>", "title");
-/* 站名：未经吕羊同意不改（2026-12-17 撤回擅改「逆笔」）。名字先待定，等讨论出结果再动这里。 */
+h = rep(h, "<title>约束抽取器</title>", "<title>绘画约束抽取器</title>", "title");
+h = rep(h, "<h1>约束抽取器</h1>", "<h1>绘画约束抽取器</h1>", "h1");
+/* 站名：2026-12-17 吕羊拍板「绘画约束抽取器」（D25）。改名前须吕羊点头。 */
 
 /* ---------- 2. CSS ---------- */
 const CSS = `
@@ -102,19 +103,55 @@ h = h.slice(0, capsStart) + NEWCAPS + h.slice(capsEnd);
 
 const ms = h.indexOf("/*MEDIA_DATA_START*/"), me = h.indexOf("/*MEDIA_DATA_END*/");
 if (ms < 0 || me < 0 || me < ms) throw new Error("找不到 MEDIA 块");
-let mblock = h.slice(ms, me);
-media.forEach((m) => {
+/* 由 src/media-v2.json 整块重建 MEDIA（2026-12-17 D26：删除重复的「综合材料」＝不限） */
+const MEDIA_LINES = media.map((m) => {
   const list = CAP_ORDER.filter((k) => m.caps[k]).map((k) => '"' + k + '"').join(", ");
-  const re = new RegExp('(\\{ key: "' + m.key + '", name: "[^"]*", group: "[^"]*", note: "[^"]*", caps: )\\[[^\\]]*\\]');
-  const found = mblock.match(new RegExp(re.source, "g"));
-  if (!found || found.length !== 1) throw new Error("MEDIA 行不唯一/找不到: " + m.key + " → " + (found && found.length));
-  mblock = mblock.replace(re, "$1[" + list + "]");
+  return '    { key: ' + JSON.stringify(m.key) + ', name: ' + JSON.stringify(m.name) +
+    ', group: ' + JSON.stringify(m.group) + ', note: ' + JSON.stringify(m.note) + ', caps: [' + list + '] }';
 });
-h = h.slice(0, ms) + mblock + h.slice(me);
+if (MEDIA_LINES.length !== 25) throw new Error("画材数应为 25（去掉综合材料）: " + MEDIA_LINES.length);
+const NEWMEDIA = "/*MEDIA_DATA_START*/\r\n" +
+  '  var ANY = { key: "any", name: "不限", group: "", note: "不挑画材：13 个维度全部参与抽取", caps: ALL_CAPS.slice() };\r\n' +
+  "  var MEDIA = [\r\n    ANY,\r\n" + MEDIA_LINES.join(",\r\n") + "\r\n  ];\r\n  ";
+h = h.slice(0, ms) + NEWMEDIA + h.slice(me);
 
 const glRe = /\/\*GLOSSARY_START\*\/[\s\S]*?\/\*GLOSSARY_END\*\//;
 if (!glRe.test(h)) throw new Error("找不到 GLOSSARY 段");
 h = h.replace(glRe, () => "/*GLOSSARY_START*/var GLOSSARY = " + JSON.stringify(glossary) + ";/*GLOSSARY_END*/");
+
+/* ---------- 2c. 知识卡 13 维：由 src 的 field + op 合并重写，带白话改写 ---------- */
+const knowledge = Object.assign(
+  {},
+  JSON.parse(fs.readFileSync(path.join(dir, "src", "knowledge-field.json"), "utf8")),
+  JSON.parse(fs.readFileSync(path.join(dir, "src", "knowledge-op.json"), "utf8"))
+);
+const knKeys = Object.keys(knowledge);
+if (knKeys.length !== 13) throw new Error("知识卡应为 13 张: " + knKeys.length);
+knKeys.forEach((k) => { if (!knowledge[k].plainConcept || !knowledge[k].plainWhy) throw new Error("知识卡缺白话: " + k); });
+const knRe = /\/\*KNOWLEDGE_START\*\/[\s\S]*?\/\*KNOWLEDGE_END\*\//;
+if (!knRe.test(h)) throw new Error("找不到 KNOWLEDGE 段");
+h = h.replace(knRe, () => "/*KNOWLEDGE_START*/" + JSON.stringify(knowledge) + "/*KNOWLEDGE_END*/");
+
+/* 知识卡三档：白话档直接读 plainConcept／plainWhy（不再靠括注）；带注档 annotate 原文；行话档原样 */
+const KN_OLD = [
+  '    var kn = reg === "jargon" ? function (s) { return s; }',
+  '      : reg === "plain" ? function (s) { return annotate(s, 6); }',
+  '      : function (s) { return annotate(s); };',
+  '    h += "<div><dt>是什么</dt><dd>" + esc(kn(k.concept)) + "</dd></div>";',
+  '    h += "<div><dt>为什么重要</dt><dd>" + esc(kn(k.why)) + "</dd></div>";'
+].join("\r\n");
+const KN_NEW = [
+  '    var kn = reg === "jargon" ? function (s) { return s; }',
+  '      : reg === "gloss" ? function (s) { return annotate(s); }',
+  '      : function (s) { return s; };',
+  '    var kc = reg === "plain" && k.plainConcept ? k.plainConcept : k.concept;',
+  '    var kw = reg === "plain" && k.plainWhy ? k.plainWhy : k.why;',
+  '    if (reg === "plain" && !k.plainConcept) kc = annotate(kc, 6);',
+  '    if (reg === "plain" && !k.plainWhy) kw = annotate(kw, 6);',
+  '    h += "<div><dt>是什么</dt><dd>" + esc(kn(kc)) + "</dd></div>";',
+  '    h += "<div><dt>为什么重要</dt><dd>" + esc(kn(kw)) + "</dd></div>";'
+].join("\r\n");
+h = rep(h, KN_OLD, KN_NEW, "knowHTML-plain");
 
 /* 能力数文案改为按 CAPS.length 实时（不再写死「9 项」） */
 h = rep(h, 'if (m.key === "any") return "9 项能力全有";', 'if (m.key === "any") return CAPS.length + " 项能力全有";', "capsLine1");

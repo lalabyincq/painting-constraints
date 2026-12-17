@@ -25,8 +25,8 @@ ck("v1 池子文件未混入 e（v1 数据源仍干净）", !/"e":/.test(JSON.st
 
 console.log("=== B. v2 基本 ===");
 ck("index.html 存在且 < 1.7MB", h.length < 1.7 * 1024 * 1024, (h.length / 1024).toFixed(0) + " KB");
-ck("标题为「约束抽取器 · 新入口」（未擅改名）", /<title>约束抽取器 · 新入口<\/title>/.test(h));
-ck("顶栏仍为「约束抽取器」（未擅改名）", /<h1>约束抽取器<\/h1>/.test(h));
+ck("标题为「绘画约束抽取器」（D25 已定名）", /<title>绘画约束抽取器<\/title>/.test(h));
+ck("顶栏为「绘画约束抽取器」", /<h1>绘画约束抽取器<\/h1>/.test(h));
 const blocks = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 ck("4 个 script 块全部语法通过", blocks.length === 4 && blocks.every((s) => { try { new Function(s); return true; } catch (e) { return false; } }));
 ck("应用脚本 90KB 以上（不是空脚本）", blocks[3].length > 90000, String(blocks[3].length));
@@ -69,7 +69,7 @@ ck("页面 CAPS 10 项且含 fill（无缝平涂）", (() => {
   const keys = [...capsM[1].matchAll(/key: "([a-z]+)"/g)].map((x) => x[1]);
   return keys.length === 10 && keys.join(",") === CAPK.join(",") && /key: "fill", name: "无缝平涂"/.test(h);
 })());
-ck("26 种画材 caps 与 src/media-v2.json 一致（fill：18 是 / 8 否）", (() => {
+ck("25 种画材 caps 与 src/media-v2.json 一致（fill：17 是 / 8 否；已删重复的「综合材料」）", (() => {
   let mBad = [], fY = 0, fN = 0;
   media.forEach((m) => {
     const re = new RegExp('\\{ key: "' + m.key + '", name: "[^"]*", group: "[^"]*", note: "[^"]*", caps: \\[([^\\]]*)\\] \\}');
@@ -80,7 +80,7 @@ ck("26 种画材 caps 与 src/media-v2.json 一致（fill：18 是 / 8 否）", 
     if (have !== want) mBad.push(m.key);
     if (m.caps.fill) fY++; else fN++;
   });
-  return mBad.length === 0 && media.length === 26 && fY === 18 && fN === 8;
+  return mBad.length === 0 && media.length === 25 && fY === 17 && fN === 8 && h.indexOf("综合材料") < 0 && !/key: "mixed-media"/.test(h);
 })(), "媒体数 " + media.length);
 ck("能力数文案按 CAPS.length 实时，不再写死「9 项能力全有」", h.indexOf("9 项能力全有") < 0 && /CAPS\.length \+ " 项能力全有"/.test(blocks[3]));
 const FILL3 = [["gravity", "背景必须单色平涂"], ["stop", "两处细节必须合并成一块平涂"], ["stop", "必须有一块被完全涂满"]];
@@ -116,6 +116,24 @@ ck("冲突表补 4 组（86 组 + 5 星型），新组只引用池内条目", ((
     src.groups.every((g) => g.items.length >= 2 && g.why && g.items.every((k) => { const i = k.indexOf("|"); return keysOf(k.slice(0, i)).indexOf(k.slice(i + 1)) >= 0; }));
 })());
 ck("页面术语表含线距/排线/线型（带注档可用）", /"线距":"相邻两条线隔开的空隙"/.test(h) && /"排线":"一排挨一排、朝同一方向的短线"/.test(h) && /"线型":"画线的方式/.test(h));
+
+/* 知识卡白话重写（D27）：13 张卡都有 plainConcept / plainWhy，且不用术语表里的行话 */
+const knM = h.match(/var KNOWLEDGE = \/\*KNOWLEDGE_START\*\/([\s\S]*?)\/\*KNOWLEDGE_END\*\//);
+const knData = knM ? JSON.parse(knM[1]) : {};
+const glData = JSON.parse(rd("src/glossary.json"));
+const GL_TERMS = Object.keys(glData).filter((k) => k.charAt(0) !== "_");
+const knBad = [];
+Object.keys(knData).forEach((k) => {
+  const x = knData[k];
+  if (!x.plainConcept || !x.plainWhy) { knBad.push(k + ":缺白话"); return; }
+  GL_TERMS.forEach((t) => {
+    if (x.plainConcept.indexOf(t) >= 0) knBad.push(k + ".concept 含「" + t + "」");
+    if (x.plainWhy.indexOf(t) >= 0) knBad.push(k + ".why 含「" + t + "」");
+  });
+});
+ck("知识卡 13 张都有白话 concept/why，且不含术语表行话", Object.keys(knData).length === 13 && knBad.length === 0, knBad.slice(0, 3).join(" ; "));
+ck("白话档读 plainConcept/plainWhy；带注仍 annotate 原文；行话原样", /k\.plainConcept \? k\.plainConcept : k\.concept/.test(blocks[3]) && /k\.plainWhy \? k\.plainWhy : k\.why/.test(blocks[3]) && /reg === "gloss" \? function \(s\) \{ return annotate\(s\); \}/.test(blocks[3]) && !/reg === "plain" \? function \(s\) \{ return annotate\(s, 6\); \}/.test(blocks[3]));
+ck("知识卡原文保留（带注/行话档仍用 concept/why 原文）", /"concept":"黑白灰在画面上的分布结构/.test(knM[1]) && /"concept":"画从哪里来/.test(knM[1]));
 
 console.log("=== D. v2 结构：首屏折叠 ===");
 ck("全宽主按钮 heroDraw（primary hero-btn）", /<button class="primary hero-btn" id="heroDraw" type="button">抽一条<\/button>/.test(h));
@@ -172,12 +190,13 @@ console.log("=== H. 研究层 research/ ===");
 });
 const dec = rd("research/decisions.md");
 ck("裁决单三区齐全", /## 一、已定/.test(dec) && /## 二、已否决/.test(dec) && /## 三、仍待定/.test(dec));
-ck("已定 ≥ 15 条 / 已否决 ≥ 8 条 / 待定 ≥ 8 条", (dec.match(/### D\d+/g) || []).length >= 15 && (dec.match(/### X\d+/g) || []).length >= 8 && (dec.match(/### O\d+/g) || []).length >= 8,
+ck("已定 ≥ 20 条 / 已否决 ≥ 10 条 / 待定 6 条", (dec.match(/### D\d+/g) || []).length >= 20 && (dec.match(/### X\d+/g) || []).length >= 10 && (dec.match(/### O\d+/g) || []).length === 6,
   [(dec.match(/### D\d+/g) || []).length, (dec.match(/### X\d+/g) || []).length, (dec.match(/### O\d+/g) || []).length].join("/"));
+ck("O01（形的偏离）/ O03（综合材料）/ O07（知识卡白话）/ O10（e 复核）/ O16（站名）均已移出待定", !/^### O(01|03|07|10|16) /m.test(dec));
 const exm = rd("research/examples.md");
 ck("例子库 ≥ 40 条编号且三种类型都有", (exm.match(/\| E\d+ \|/g) || []).length >= 40 && /论证/.test(exm) && /反例/.test(exm) && /边界/.test(exm), String((exm.match(/\| E\d+ \|/g) || []).length));
 const dr = rd("research/drafts/形的偏离.md");
-ck("形的偏离草稿：20 个候选 + 8 守恒量 + 卡点清单，且明确标注未进池", /20 个候选/.test(dr) && /守恒量/.test(dr) && /入库前还要做的事/.test(dr) && /未进池/.test(dr));
+ck("形的偏离草稿：20 个候选 + 8 守恒量 + 卡点清单，并已标注否决（X12）", /20 个候选/.test(dr) && /守恒量/.test(dr) && /入库前还要做的事/.test(dr) && /未进池/.test(dr) && /已否决/.test(dr));
 ck("五问写进 research/README.md", /入库五问/.test(rd("research/README.md")));
 
 console.log("");

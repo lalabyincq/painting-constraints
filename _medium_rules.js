@@ -34,7 +34,7 @@ const CAPS = {
   fill: "无缝平涂"
 };
 
-/* 每种画材具备哪几种能力。唯一数据源：src/media-v2.json（26 种，见 _inject_media.js 注入 index.html） */
+/* 每种画材具备哪几种能力。唯一数据源：src/media-v2.json（25 种，2026-12-17 D26 删了「综合材料」） */
 const MEDIA = [
   { key: "any", name: "不限", caps: Object.keys(CAPS) }
 ].concat(

@@ -192,14 +192,6 @@
     "why": "取色器给全色域；混色器调中间色；不透明度可一次盖住；图层正片叠底可罩染；压感改线宽；橡皮笔刷属物理擦同类而非撤销；可铺白；无湿接、无干燥；能一次铺出无缝实底（fill）"
   },
   {
-    "key": "mixed-media",
-    "name": "综合材料",
-    "group": "其他",
-    "caps": { "hue": true, "mix": true, "opaque": true, "glaze": true, "wet": true, "press": true, "erase": true, "white": true, "liquid": true, "fill": true },
-    "note": "多材质并用，能力全开",
-    "why": "按定义可混用水性、干性、厚涂多种材料，故九项全 true：彩与调色来自颜料、覆盖与罩染各取所需、湿接靠水材、线宽靠笔与刮刀、擦除靠橡皮或刮、提白靠白料；能一次铺出无缝实底（fill）"
-  },
-  {
     "key": "collage",
     "name": "拼贴",
     "group": "其他",
