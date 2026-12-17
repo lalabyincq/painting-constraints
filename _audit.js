@@ -140,7 +140,11 @@ chk("G14 空池维度有不适用提示", /当前画材用不上这一维度/.te
 
 console.log("");
 console.log("=== G15–G17. 画材能力 × 禁令依赖（缺这项能力就抽不到） ===");
-const mr2 = require("./_medium_rules");
+/* v0 已冻结（9 项能力）：v1 审计以页面自带能力表为准，不跟 src/media-v2.json 的现行 10 项（含 fill）跑 */
+const vm = require("vm");
+const v0data = vm.runInNewContext(
+  h.slice(h.indexOf("var CAPS = ["), h.indexOf("/*MEDIA_DATA_END*/")) + "\n;({ CAPS: CAPS, MEDIA: MEDIA })", {});
+const mr2 = { MEDIA: v0data.MEDIA };
 const capsOf2 = (k) => (mr2.MEDIA.filter((m) => m.key === k)[0] || { caps: [] }).caps;
 const fitsMed = (k, i) => (i.m || []).every((x) => capsOf2(k).indexOf(x) >= 0);
 

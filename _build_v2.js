@@ -86,6 +86,40 @@ const CSS = `
 `;
 h = rep(h, "</style>\r\n</head>", CSS.replace(/\n/g, "\r\n") + "</style>\r\n</head>", "css");
 
+/* ---------- 2b. 画材能力（10 项，含 fill）与术语表：以 src 为准重写页面数据块 ---------- */
+const media = JSON.parse(fs.readFileSync(path.join(dir, "src", "media-v2.json"), "utf8"));
+const glossary = JSON.parse(fs.readFileSync(path.join(dir, "src", "glossary.json"), "utf8"));
+const CAP_NAMES = { hue: "色相与纯度", mix: "调色", opaque: "不透明覆盖", glaze: "透明叠色", wet: "湿接晕染", press: "笔压线宽", erase: "擦除", white: "白颜料", liquid: "干透再叠", fill: "无缝平涂" };
+const CAP_ORDER = Object.keys(media[0].caps);
+CAP_ORDER.forEach((k) => { if (!CAP_NAMES[k]) throw new Error("能力缺中文名: " + k); });
+
+const capsStart = h.indexOf("  var CAPS = [");
+const capsEnd = h.indexOf("  var ALL_CAPS = CAPS.map");
+if (capsStart < 0 || capsEnd < 0 || capsEnd < capsStart) throw new Error("找不到 CAPS 块");
+const NEWCAPS = "  var CAPS = [\r\n" + CAP_ORDER.map((k, i) =>
+  '    { key: "' + k + '", name: "' + CAP_NAMES[k] + '" }' + (i < CAP_ORDER.length - 1 ? "," : "")).join("\r\n") + "\r\n  ];\r\n";
+h = h.slice(0, capsStart) + NEWCAPS + h.slice(capsEnd);
+
+const ms = h.indexOf("/*MEDIA_DATA_START*/"), me = h.indexOf("/*MEDIA_DATA_END*/");
+if (ms < 0 || me < 0 || me < ms) throw new Error("找不到 MEDIA 块");
+let mblock = h.slice(ms, me);
+media.forEach((m) => {
+  const list = CAP_ORDER.filter((k) => m.caps[k]).map((k) => '"' + k + '"').join(", ");
+  const re = new RegExp('(\\{ key: "' + m.key + '", name: "[^"]*", group: "[^"]*", note: "[^"]*", caps: )\\[[^\\]]*\\]');
+  const found = mblock.match(new RegExp(re.source, "g"));
+  if (!found || found.length !== 1) throw new Error("MEDIA 行不唯一/找不到: " + m.key + " → " + (found && found.length));
+  mblock = mblock.replace(re, "$1[" + list + "]");
+});
+h = h.slice(0, ms) + mblock + h.slice(me);
+
+const glRe = /\/\*GLOSSARY_START\*\/[\s\S]*?\/\*GLOSSARY_END\*\//;
+if (!glRe.test(h)) throw new Error("找不到 GLOSSARY 段");
+h = h.replace(glRe, () => "/*GLOSSARY_START*/var GLOSSARY = " + JSON.stringify(glossary) + ";/*GLOSSARY_END*/");
+
+/* 能力数文案改为按 CAPS.length 实时（不再写死「9 项」） */
+h = rep(h, 'if (m.key === "any") return "9 项能力全有";', 'if (m.key === "any") return CAPS.length + " 项能力全有";', "capsLine1");
+h = rep(h, 'return miss.length ? "缺 " + miss.join("、") : "9 项能力全有";', 'return miss.length ? "缺 " + miss.join("、") : CAPS.length + " 项能力全有";', "capsLine2");
+
 /* ---------- 3. 首屏控件折叠 ---------- */
 const S = '      <div class="reg-bar">';
 const E = '      <div class="cards" id="cards"';
@@ -317,4 +351,4 @@ const INIT = `  function hBtn() { return $("heroDraw"); }
 h = rep(h, "  applySurface();\r\n  syncRegUI();", INIT + "  applySurface();\r\n  syncRegUI();", "init");
 
 fs.writeFileSync(V2, h);
-console.log("index.html 已生成：" + (h.length / 1024).toFixed(0) + " KB（v0 " + (origLen / 1024).toFixed(0) + " KB）· 例子 " + eCount + " 条 · 互斥组 " + cfRich.g.length + " + 星型 " + cfRich.s.length);
+console.log("index.html 已生成：" + (h.length / 1024).toFixed(0) + " KB（v0 " + (origLen / 1024).toFixed(0) + " KB）· 例子 " + eCount + " 条 · 能力 " + CAP_ORDER.length + " 项 · 互斥组 " + cfRich.g.length + " + 星型 " + cfRich.s.length);

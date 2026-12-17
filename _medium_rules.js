@@ -30,7 +30,8 @@ const CAPS = {
   press: "笔压线宽",
   erase: "擦除",
   white: "白颜料",
-  liquid: "有干燥过程"
+  liquid: "有干燥过程",
+  fill: "无缝平涂"
 };
 
 /* 每种画材具备哪几种能力。唯一数据源：src/media-v2.json（26 种，见 _inject_media.js 注入 index.html） */
@@ -96,6 +97,11 @@ const NEEDS = {
   "time|每笔末端必须提笔出锋": ["press"],
   "time|全幅笔压必须一致": ["press"],
   "time|同一区域最多叠两层": ["glaze"],
+
+  /* ── 第 10 项能力 fill（2026-12-17，D24）：要求「铺出无缝实底」，只有排线的笔做不到 ── */
+  "gravity|背景必须单色平涂": ["fill"],
+  "stop|两处细节必须合并成一块平涂": ["fill"],
+  "stop|必须有一块被完全涂满": ["fill"],
 
   /* ── 停止与删除：真的要从画面上把已有的东西拿掉 ── */
   "stop|画完必须删掉三分之一": ["erase"],

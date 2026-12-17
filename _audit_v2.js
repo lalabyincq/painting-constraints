@@ -46,9 +46,9 @@ Object.keys(pool).forEach((k) => pool[k].forEach((it) => {
   maxLen = Math.max(maxLen, e.length);
   if (/^查：/.test(e)) test++; else art++;
 }));
-ck("336 条全部有 e", tot === 336 && miss === 0, tot + " 条，缺 " + miss);
+ck("342 条全部有 e", tot === 342 && miss === 0, tot + " 条，缺 " + miss);
 ck("每条 ≤ 24 字", over === 0 && maxLen <= 24, "最长 " + maxLen);
-ck("作品例 84 条 / 查法 252 条", art === 84 && test === 252, art + " / " + test);
+ck("作品例 84 条 / 查法 258 条", art === 84 && test === 258, art + " / " + test);
 const bans = h.match(/\/\*BANS_START\*\/([\s\S]*?)\/\*BANS_END\*\//)[1];
 const BANS = JSON.parse(bans);
 let eb = 0, ebOver = 0, pb = 0;
@@ -57,8 +57,65 @@ Object.keys(BANS).forEach((k) => BANS[k].forEach((it) => {
   if (it.e && it.e.length > 24) ebOver++;
   if (it.p) pb++;
 }));
-ck("注入 v2 的 BANS 每条都带 e 与 p", eb === 336 && pb === 336 && ebOver === 0, eb + "/" + pb);
+ck("注入 v2 的 BANS 每条都带 e 与 p", eb === 342 && pb === 342 && ebOver === 0, eb + "/" + pb);
 ck("e 未被写进 v1 的池子，仅存在于 v2 页面", pool.value[0].e === undefined && BANS.value[0].e !== undefined);
+
+console.log("=== C2. 第 10 项能力 fill 与钢笔画 6 条（2026-12-17 批准） ===");
+const media = JSON.parse(rd("src/media-v2.json"));
+const CAPK = ["hue", "mix", "opaque", "glaze", "wet", "press", "erase", "white", "liquid", "fill"];
+const capsM = h.match(/  var CAPS = \[([\s\S]*?)\];/);
+ck("页面 CAPS 10 项且含 fill（无缝平涂）", (() => {
+  if (!capsM) return false;
+  const keys = [...capsM[1].matchAll(/key: "([a-z]+)"/g)].map((x) => x[1]);
+  return keys.length === 10 && keys.join(",") === CAPK.join(",") && /key: "fill", name: "无缝平涂"/.test(h);
+})());
+ck("26 种画材 caps 与 src/media-v2.json 一致（fill：18 是 / 8 否）", (() => {
+  let mBad = [], fY = 0, fN = 0;
+  media.forEach((m) => {
+    const re = new RegExp('\\{ key: "' + m.key + '", name: "[^"]*", group: "[^"]*", note: "[^"]*", caps: \\[([^\\]]*)\\] \\}');
+    const mm = h.match(re);
+    if (!mm) { mBad.push(m.key + ":无行"); return; }
+    const have = [...mm[1].matchAll(/"([a-z]+)"/g)].map((x) => x[1]).join(",");
+    const want = CAPK.filter((c) => m.caps[c]).join(",");
+    if (have !== want) mBad.push(m.key);
+    if (m.caps.fill) fY++; else fN++;
+  });
+  return mBad.length === 0 && media.length === 26 && fY === 18 && fN === 8;
+})(), "媒体数 " + media.length);
+ck("能力数文案按 CAPS.length 实时，不再写死「9 项能力全有」", h.indexOf("9 项能力全有") < 0 && /CAPS\.length \+ " 项能力全有"/.test(blocks[3]));
+const FILL3 = [["gravity", "背景必须单色平涂"], ["stop", "两处细节必须合并成一块平涂"], ["stop", "必须有一块被完全涂满"]];
+ck("依赖 fill 的 3 条都标了 m:[\"fill\"]", FILL3.every(([d, v]) => {
+  const it = pool[d].filter((x) => x.v === v)[0];
+  return it && (it.m || []).join(",") === "fill";
+}));
+const NEWPEN = [
+  ["density", "暗部只许用加密线距压暗，不许涂成实黑"],
+  ["time", "同一区域叠排线，相邻两层方向不得相同"],
+  ["unit", "同一物体只用一种线型，相邻物体必须换线型"],
+  ["unit", "全幅至少出现三种线型"],
+  ["edge", "每个形只勾一半边，其余靠排线或留白交出"],
+  ["material", "作画时纸不许转，只许换手腕或臂向"]
+];
+ck("钢笔画 6 条进通用池（342）且每条带 n/p/e", NEWPEN.every(([d, v]) => {
+  const it = (BANS[d] || []).filter((x) => x.v === v)[0];
+  return it && it.n && it.p && it.e && !(it.m || []).length;
+}) && Object.keys(BANS).reduce((s, k) => s + BANS[k].length, 0) === 342);
+ck("钢笔可用池 = 289（原 286 + 新 6 条 − fill 挡掉 3 条）", (() => {
+  const penM = media.filter((m) => m.key === "pen")[0];
+  let n = 0;
+  Object.keys(BANS).forEach((k) => BANS[k].forEach((it) => { if ((it.m || []).every((c) => penM.caps[c])) n++; }));
+  return n === 289 && !FILL3.some(([d, v]) => {
+    const it = BANS[d].filter((x) => x.v === v)[0];
+    return (it.m || []).every((c) => penM.caps[c]);
+  });
+})());
+ck("冲突表补 4 组（86 组 + 5 星型），新组只引用池内条目", (() => {
+  const src = JSON.parse(rd("src/conflicts.json"));
+  const keysOf = (k) => (pool[k] || []).map((x) => x.v);
+  return src.groups.length === 86 && src.stars.length === 5 &&
+    src.groups.every((g) => g.items.length >= 2 && g.why && g.items.every((k) => { const i = k.indexOf("|"); return keysOf(k.slice(0, i)).indexOf(k.slice(i + 1)) >= 0; }));
+})());
+ck("页面术语表含线距/排线/线型（带注档可用）", /"线距":"相邻两条线隔开的空隙"/.test(h) && /"排线":"一排挨一排、朝同一方向的短线"/.test(h) && /"线型":"画线的方式/.test(h));
 
 console.log("=== D. v2 结构：首屏折叠 ===");
 ck("全宽主按钮 heroDraw（primary hero-btn）", /<button class="primary hero-btn" id="heroDraw" type="button">抽一条<\/button>/.test(h));
@@ -87,10 +144,10 @@ ck("deep / know-wrap 的 hidden 规则有样式兜底", /\.deep\[hidden\], \.kno
 
 console.log("=== F. 互斥变教学 ===");
 const cfi = h.match(/\/\*CONFLICT_START\*\/var CF = ([\s\S]*?);\n\/\*CONFLICT_END\*\//);
-ck("CF 带 why（82 组 + 5 星型）", (() => {
+ck("CF 带 why（86 组 + 5 星型）", (() => {
   if (!cfi) return false;
   const cf = JSON.parse(cfi[1]);
-  return cf.g.length === 82 && cf.s.length === 5 && cf.g.every((x) => typeof x.why === "string" && x.why.length >= 4) && cf.s.every((x) => typeof x.why === "string" && x.why.length >= 4);
+  return cf.g.length === 86 && cf.s.length === 5 && cf.g.every((x) => typeof x.why === "string" && x.why.length >= 4) && cf.s.every((x) => typeof x.why === "string" && x.why.length >= 4);
 })());
 ck("clashWhy 返回原因串，clashKey 复用", /function clashWhy\(a, b\)/.test(blocks[3]) && /function clashKey\(a, b\) \{ return !!clashWhy\(a, b\); \}/.test(blocks[3]));
 ck("blockedBy 只看当前画材可用、且未被选中/未选维度", /function blockedBy\(slot, slots\)/.test(blocks[3]) && /poolOf\(d\)\.forEach/.test(blocks[3]));

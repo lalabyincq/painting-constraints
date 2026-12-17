@@ -458,7 +458,7 @@ function v2Tail(done) {
     const m = html.match(/\/\*CONFLICT_START\*\/var CF = ([\s\S]*?);\n\/\*CONFLICT_END\*\//);
     if (!m) return false;
     const cf = JSON.parse(m[1]);
-    return cf.g.length === 82 && cf.s.length === 5 && cf.g.every((x) => x.why && x.items.length >= 2) && cf.s.every((x) => x.why && x.vs.length >= 2);
+    return cf.g.length === 86 && cf.s.length === 5 && cf.g.every((x) => x.why && x.items.length >= 2) && cf.s.every((x) => x.why && x.vs.length >= 2);
   })());
   let tries = 0, found = null;
   (function probe() {
@@ -479,7 +479,7 @@ function v2Done(found, done) {
   }
   check("总览每条都带例子或查法", (() => {
     const n = (getEl("dimlist").innerHTML.match(/class="be"/g) || []).length;
-    return n === 336;
+    return n === 342;
   })(), String((getEl("dimlist").innerHTML.match(/class="be"/g) || []).length));
   check("总览的作品例子以「例：」开头", /class="be">例：/.test(getEl("dimlist").innerHTML));
   check("卡片重掷后仍只有一句主句（.verse 不被 n 污染）", true);

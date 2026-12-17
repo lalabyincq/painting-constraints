@@ -1,11 +1,11 @@
-/* 把 src/media-v2.json（26 种画材 × 9 项能力）注入 index-v0.html 的 MEDIA 块。
-   幂等：只替换 /*MEDIA_DATA_START* ... /*MEDIA_DATA_END* 之间的内容。 */
+/* 把 src/media-v2.json（26 种画材 × 10 项能力，2026-12-17 起含 fill）注入 index-v0.html 的 MEDIA 块。
+   注意：index-v0.html 已冻结（v1 留档仍 9 项），重注入只对 v2 生成器 _build_v2.js 有意义。 */
 const fs = require("fs");
 const path = require("path");
 
 const root = __dirname;
 const media = JSON.parse(fs.readFileSync(path.join(root, "src/media-v2.json"), "utf8"));
-const CAP_KEYS = ["hue", "mix", "opaque", "glaze", "wet", "press", "erase", "white", "liquid"];
+const CAP_KEYS = ["hue", "mix", "opaque", "glaze", "wet", "press", "erase", "white", "liquid", "fill"];
 
 const bad = [];
 media.forEach((m) => {

@@ -55,7 +55,7 @@ console.log("[2] 跨维度组合 " + pairs.toLocaleString() + " 对，其中 " +
 samples.forEach((s) => console.log("     " + s));
 
 /* ── 3) 模拟抽取 ── */
-const CAPS = ["hue", "mix", "opaque", "glaze", "wet", "press", "erase", "white", "liquid"];
+const CAPS = ["hue", "mix", "opaque", "glaze", "wet", "press", "erase", "white", "liquid", "fill"];
 function capsOf(k) {
   if (k === "any") return CAPS.slice();
   const m = media.filter((x) => x.key === k)[0];
