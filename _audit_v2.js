@@ -25,8 +25,8 @@ ck("v1 池子文件未混入 e（v1 数据源仍干净）", !/"e":/.test(JSON.st
 
 console.log("=== B. v2 基本 ===");
 ck("index.html 存在且 < 1.7MB", h.length < 1.7 * 1024 * 1024, (h.length / 1024).toFixed(0) + " KB");
-ck("标题为「逆笔 · 绘画约束抽取器」", /<title>逆笔 · 绘画约束抽取器<\/title>/.test(h));
-ck("顶栏名为「逆笔」", /<h1>逆笔<\/h1>/.test(h));
+ck("标题为「约束抽取器 · 新入口」（未擅改名）", /<title>约束抽取器 · 新入口<\/title>/.test(h));
+ck("顶栏仍为「约束抽取器」（未擅改名）", /<h1>约束抽取器<\/h1>/.test(h));
 const blocks = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 ck("4 个 script 块全部语法通过", blocks.length === 4 && blocks.every((s) => { try { new Function(s); return true; } catch (e) { return false; } }));
 ck("应用脚本 90KB 以上（不是空脚本）", blocks[3].length > 90000, String(blocks[3].length));

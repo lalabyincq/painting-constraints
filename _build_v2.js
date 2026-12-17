@@ -42,8 +42,8 @@ function rep(src, oldS, newS, label) {
 }
 
 /* ---------- 1. 标题 ---------- */
-h = rep(h, "<title>约束抽取器</title>", "<title>逆笔 · 绘画约束抽取器</title>", "title");
-h = rep(h, "<h1>约束抽取器</h1>", "<h1>逆笔</h1>", "h1");
+h = rep(h, "<title>约束抽取器</title>", "<title>约束抽取器 · 新入口</title>", "title");
+/* 站名：未经吕羊同意不改（2026-12-17 撤回擅改「逆笔」）。名字先待定，等讨论出结果再动这里。 */
 
 /* ---------- 2. CSS ---------- */
 const CSS = `
