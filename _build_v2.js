@@ -42,7 +42,8 @@ function rep(src, oldS, newS, label) {
 }
 
 /* ---------- 1. 标题 ---------- */
-h = rep(h, "<title>约束抽取器</title>", "<title>约束抽取器 · 新入口</title>", "title");
+h = rep(h, "<title>约束抽取器</title>", "<title>逆笔 · 绘画约束抽取器</title>", "title");
+h = rep(h, "<h1>约束抽取器</h1>", "<h1>逆笔</h1>", "h1");
 
 /* ---------- 2. CSS ---------- */
 const CSS = `
